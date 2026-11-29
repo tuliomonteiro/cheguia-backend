@@ -212,13 +212,46 @@ repeatable data operation is a management command in the owning app, with
   `general` document to expect — add coverage once 3.2 ingests one.
 - [x] `python manage.py eval_retrieval` prints hit@1, hit@5, and distances — also
   broken down per query language, to surface the cross-lingual gap from gap 2 directly.
-- [ ] Current numbers recorded here as the baseline to beat — **blocked**: embedding
-  the fixture's 32 queries needs a real call through `AI_EMBEDDING_PROVIDER` (OpenAI),
-  and this environment has no `OPENAI_API_KEY`. Run `python manage.py ingest_documents
-  --sample && python manage.py eval_retrieval` with a real key and paste the output
-  here as the baseline.
-- [ ] Threshold/TOP_K changes justified by a before/after from this command, never by
-  vibes — no threshold/TOP_K change proposed yet; applies the next time one is.
+- [x] Current numbers recorded here as the baseline to beat — measured 2026-11-29
+  against 36 documents (4 bundled samples + 32 from `kb/2026-11-migraciones-residencia.json`),
+  at `RELEVANCE_THRESHOLD = 0.35`:
+
+  ```
+  hit@1: 19/24 (79%)        hit@5: 20/24 (83%)
+    es:  hit@1  9/12 (75%)  hit@5 10/12 (83%)
+    pt:  hit@1 10/12 (83%)  hit@5 10/12 (83%)
+  correctly returned nothing relevant: 6/8 (75%)
+  distance (closest match per query): min 0.182  median 0.332  max 0.588
+  ```
+
+  **Read this baseline with its caveat: the fixture is stale, and it understates
+  quality.** It was authored against a 4-document knowledge base, so every immigration
+  pair expects the one sample document `"Residência Temporária no Paraguai para
+  Brasileiros"`. Now that 32 purpose-built immigration documents exist, a better one
+  wins and the fixture scores that as a miss. Two examples, both counted as failures:
+  "Quais documentos preciso apostilar para a residência no Paraguai?" retrieves the
+  apostille document at **0.2016**, and "Quanto tempo dura a residência temporária
+  paraguaia?" retrieves the Ley 6.984/22 document at **0.2794**. Those are the right
+  answers, scored wrong.
+
+  The same staleness inflates the false positives. Of the two, "¿Dónde saco la cédula
+  de identidad paraguaya?" was written with `expected_titles: []` when nothing covered
+  the cédula; several documents now explain exactly that, so matching it is correct.
+  Only "¿Cómo tramito un permiso de trabajo en Paraguay?" is a genuine false positive,
+  pulling solvency documents at 0.3232 — about proving income, not obtaining a work
+  permit — and the knowledge base still has no work-permit document.
+
+  **Next on this item: rewrite the fixture against the 36-document corpus** before
+  these numbers are used to judge anything. Until then they are a floor, not a measure.
+
+- [x] Threshold/TOP_K changes justified by a before/after from this command, never by
+  vibes — `RELEVANCE_THRESHOLD` went 0.30 → 0.35 on measured evidence: the correct
+  document ranked first for 11 of 12 hand-written queries while half were discarded at
+  0.33–0.42, leaving answers with no sources despite a rank-1 match. After the change,
+  10 of 15 pass (from 6 of 12) and two previously source-less questions cite documents.
+  The one genuine false positive sits at 0.3232, just inside the new bound, which is
+  the only measured argument against going further; the remaining misses all still rank
+  the right document first, so coverage and phrasing are the lever now, not the bound.
 
 ### 3.4 A disclaimer
 
