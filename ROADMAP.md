@@ -92,17 +92,47 @@ roughly `rate × N` (the comment in `base.py` says so). Throttling is the
 AI-spend control. Add a shared cache backend (Redis) and a `CACHES` setting, or
 accept the overshoot knowingly and write down the number.
 
+**Host chosen:** Render for the service, Render Postgres 16 for the database
+(`cheguia-db`, Oregon — Render has no South America region). pgvector ships with
+Render Postgres; `documents/0002_vectorfield` proves it on first migrate.
+Supabase was the alternative, matching `recorda`, but its free plan allows 2
+active projects and both slots were taken.
+
+**Blockers that had to be fixed first** — all three found by booting the app, not
+by reading it, and all three would have failed the deploy silently or loudly:
+- Gunicorn bound a hardcoded `8000`; managed hosts assign `$PORT`. Fixed.
+- Worker count came from CPU count (9 on a 4-CPU box) at ~123 MB each once a
+  chat loads langchain/openai — ~1.1 GB, well past a 512 MB instance. Now
+  `WEB_CONCURRENCY`-overridable; 2 workers measured 154 MB total.
+- `prod.py` set `SECURE_SSL_REDIRECT` with no `SECURE_PROXY_SSL_HEADER`: an
+  infinite redirect loop behind a TLS-terminating proxy, verified as a 301 on a
+  request carrying `X-Forwarded-Proto: https` from a non-loopback source. Fixed
+  in Django rather than by widening Gunicorn's forwarded-IP allowlist, so it
+  holds on any host.
+
 **Done when:**
+- [x] Deploy config at repo root — `render.yaml` Blueprint: service + Postgres,
+  `DB_*` wired `fromDatabase`, `ALLOWED_HOSTS` `fromService`, `SECRET_KEY`
+  generated, secrets `sync: false` so none is committed
+- [x] Deploy steps documented in README; `.env.example` updated (`PORT`,
+  `WEB_CONCURRENCY`)
 - [ ] Backend reachable over HTTPS; `GET /api/health/` returns 200 from the public internet
 - [ ] Migrations ran on the managed DB, `vector` extension confirmed present
 - [ ] Frontend deployed and talking to the deployed backend end to end
 - [ ] `DJANGO_ADMIN_URL` set to something non-obvious; admin reachable only there
 - [ ] Secrets set as host env vars — verified nothing landed in git
-- [ ] Deploy steps documented in README; `.env.example` updated with any new var
+
+**Still to do, and why it is not done yet:** the Blueprint tracks `main`, so the
+three fixes above must merge before the first sync — deploying `main` as it
+stands would bind the wrong port and fail the health check. Render also refused
+a paid Postgres with `402 Payment information is required`, so `cheguia-db` is on
+the free plan and **expires 2026-12-29**; add a card and move it to
+`basic_256mb` before then or the data goes away.
 
 **Watch out:** `prod.py` settings are security posture — per CLAUDE.md §6,
 changes there (HSTS, SSL redirect, CORS origins, JWT lifetimes) are an ask, not
-a self-serve decision.
+a self-serve decision. The `SECURE_PROXY_SSL_HEADER` addition above was approved
+explicitly.
 
 ### 3.2 Fill the knowledge base — and chunk it
 

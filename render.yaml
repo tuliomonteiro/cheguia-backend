@@ -1,0 +1,107 @@
+# Render Blueprint — Cheguia backend
+#
+# Deploys the Django API as a Docker service (the repo Dockerfile's entrypoint
+# waits for the database and runs migrations before Gunicorn starts) plus the
+# Postgres it talks to. pgvector is enabled by documents/0002_vectorfield.
+#
+# Values marked `sync: false` are not stored here: Render prompts for them on
+# first sync and keeps them in the service's own environment. Never commit a
+# secret to this file.
+#
+# Plans are the free tier, which means two limits worth knowing: the free
+# Postgres is deleted 30 days after creation, and the free web service spins
+# down when idle, so the first request after a pause pays a cold start.
+
+databases:
+  - name: cheguia-db
+    databaseName: cheguia_db
+    user: cheguia_db_user
+    plan: free
+    region: oregon
+    postgresMajorVersion: "16"
+    # Empty allowlist keeps the database reachable only over Render's private
+    # network — the web service connects internally, nothing from outside.
+    ipAllowList: []
+
+services:
+  - type: web
+    name: cheguia-api
+    runtime: docker
+    repo: https://github.com/tuliomonteiro/cheguia-backend
+    branch: main
+    region: oregon
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health/
+    envVars:
+      - key: DJANGO_SETTINGS_MODULE
+        value: cheguia.settings.prod
+
+      # A 512 MB instance fits 2 workers: each reaches ~125 MB once a chat
+      # request loads langchain/openai. See gunicorn.conf.py.
+      - key: WEB_CONCURRENCY
+        value: "2"
+
+      - key: SECRET_KEY
+        generateValue: true
+
+      # prod.py reads these with os.environ[...] and crashes without them.
+      # ALLOWED_HOSTS resolves to this service's own hostname.
+      - key: ALLOWED_HOSTS
+        fromService:
+          name: cheguia-api
+          type: web
+          property: host
+      # Set to the deployed frontend's origin, including scheme.
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+
+      - key: DB_NAME
+        fromDatabase:
+          name: cheguia-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: cheguia-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: cheguia-db
+          property: password
+      - key: DB_HOST
+        fromDatabase:
+          name: cheguia-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: cheguia-db
+          property: port
+
+      # Only the key for the active AI_CHAT_PROVIDER has to be set.
+      - key: AI_CHAT_PROVIDER
+        value: openai
+      - key: AI_CHAT_MODEL
+        value: gpt-4o-mini
+      - key: AI_EMBEDDING_PROVIDER
+        value: openai
+      - key: AI_EMBEDDING_MODEL
+        value: text-embedding-3-small
+      - key: OPENAI_API_KEY
+        sync: false
+
+      - key: THROTTLE_ANON
+        value: 30/min
+      - key: THROTTLE_USER
+        value: 120/min
+      - key: THROTTLE_CHAT
+        value: 15/min
+
+      # Pick something non-obvious so the backoffice is not at /admin/.
+      - key: DJANGO_ADMIN_URL
+        sync: false
+
+      - key: LOG_LEVEL
+        value: INFO
+      # Leave empty to keep error tracking off.
+      - key: SENTRY_DSN
+        sync: false
