@@ -260,10 +260,30 @@ disclaimer anywhere in the backend or the frontend — grep finds nothing. An
 LLM confidently stating the wrong residency requirement or IVA deadline has real
 consequences for the person who follows it.
 
+This stopped being hypothetical: a live answer described permanent residency as
+lasting "tempo indeterminado" without mentioning that the carnet expires every
+10 years, and another explained a Paraguayan process by pointing at Brazil's
+Receita Federal. Both were delivered with full confidence and no sources.
+
 **Done when:**
-- [ ] Disclaimer visible in the chat UI, in the user's language (PT/ES)
-- [ ] System prompt in `ai/service.py` instructs the model to recommend verifying against the official source and to say when it is unsure
-- [ ] Wording is the owner's call — this is a product/legal decision, not an implementation detail
+- [x] Disclaimer visible in the chat UI, in the user's language (PT/ES) — under the
+  message input rather than in the empty state, so it is on screen at the moment
+  someone acts on an answer, not only before their first question
+- [x] System prompt in `ai/service.py` instructs the model to recommend verifying against
+  the official source and to say when it is unsure — it also forbids inventing fees,
+  deadlines, form numbers and article numbers, and names the Brazil/Paraguay institution
+  confusion directly, since that is the error we actually observed
+- [ ] Wording is the owner's call — this is a product/legal decision, not an
+  implementation detail. **Drafted and shipped, pending the owner's review**; the text
+  lives in `frontend/src/lib/i18n.ts` under `disclaimer` (PT and ES).
+
+**Measured before/after**, same question that failed:
+- Covered by the knowledge base: now answers that the status is indefinite *and* that
+  the carnet renews every 10 years (Art. 59), *and* that it is lost after 3 years of
+  unjustified absence (Art. 54), citing three sources.
+- Not covered: "Quanto custa tirar a habilitação de motorista paraguaia?" now answers
+  "Não tenho informações exatas… recomendo que você verifique diretamente" with no
+  sources, instead of inventing a figure.
 
 ---
 

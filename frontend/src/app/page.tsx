@@ -306,6 +306,13 @@ export default function ChatPage() {
             {sending ? t.sending : t.send}
           </button>
         </form>
+
+        {/* Sits under the input rather than in the empty state: it has to be
+            visible at the moment someone acts on an answer, not only before
+            the first question. */}
+        <p className="px-4 pb-3 text-center text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+          {t.disclaimer}
+        </p>
       </section>
     </div>
   );
