@@ -46,36 +46,26 @@ services:
         generateValue: true
 
       # prod.py reads these with os.environ[...] and crashes without them.
-      # ALLOWED_HOSTS resolves to this service's own hostname.
+      # Self-reference exposes this service's own public hostname. It has to go
+      # through envVarKey: `property: host` is the PRIVATE network name, which
+      # would make ALLOWED_HOSTS reject every public request with a 400.
       - key: ALLOWED_HOSTS
         fromService:
           name: cheguia-api
           type: web
-          property: host
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
       # Set to the deployed frontend's origin, including scheme.
       - key: CORS_ALLOWED_ORIGINS
         sync: false
 
-      - key: DB_NAME
+      # A Postgres exposes no `host`/`port` property of its own — those are
+      # web/private-service properties — so the connection string is the only
+      # way to reach it from a Blueprint. base.py parses DATABASE_URL when set
+      # and falls back to the DB_* vars for compose.
+      - key: DATABASE_URL
         fromDatabase:
           name: cheguia-db
-          property: database
-      - key: DB_USER
-        fromDatabase:
-          name: cheguia-db
-          property: user
-      - key: DB_PASSWORD
-        fromDatabase:
-          name: cheguia-db
-          property: password
-      - key: DB_HOST
-        fromDatabase:
-          name: cheguia-db
-          property: host
-      - key: DB_PORT
-        fromDatabase:
-          name: cheguia-db
-          property: port
+          property: connectionString
 
       # Only the key for the active AI_CHAT_PROVIDER has to be set.
       - key: AI_CHAT_PROVIDER
