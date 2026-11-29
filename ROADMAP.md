@@ -116,18 +116,34 @@ by reading it, and all three would have failed the deploy silently or loudly:
   generated, secrets `sync: false` so none is committed
 - [x] Deploy steps documented in README; `.env.example` updated (`PORT`,
   `WEB_CONCURRENCY`)
-- [ ] Backend reachable over HTTPS; `GET /api/health/` returns 200 from the public internet
-- [ ] Migrations ran on the managed DB, `vector` extension confirmed present
+- [x] Backend reachable over HTTPS — `GET https://cheguia-api.onrender.com/api/health/`
+  returns 200 from the public internet; an unauthenticated chat POST returns 401,
+  so the `IsAuthenticated` default is in force in production
+- [x] Migrations ran on the managed DB, `vector` extension confirmed present —
+  `documents.0002_vectorfield` and `ai.0002_vectorfield` both applied OK, which
+  is `CREATE EXTENSION vector` plus the HNSW index succeeding on Render's free
+  Postgres. This was the open question the whole RAG design rested on.
+- [x] `DJANGO_ADMIN_URL` set to something non-obvious; admin reachable only there —
+  verified: the new path returns 302, `/admin/` returns 404
+- [x] Secrets set as host env vars — verified nothing landed in git. `OPENAI_API_KEY`
+  was entered in the dashboard and never passed through a tool call; a live chat
+  request returned a real Portuguese answer
 - [ ] Frontend deployed and talking to the deployed backend end to end
-- [ ] `DJANGO_ADMIN_URL` set to something non-obvious; admin reachable only there
-- [ ] Secrets set as host env vars — verified nothing landed in git
 
-**Still to do, and why it is not done yet:** the Blueprint tracks `main`, so the
-three fixes above must merge before the first sync — deploying `main` as it
-stands would bind the wrong port and fail the health check. Render also refused
-a paid Postgres with `402 Payment information is required`, so `cheguia-db` is on
-the free plan and **expires 2026-12-29**; add a card and move it to
-`basic_256mb` before then or the data goes away.
+**Deployed, with two caveats.** Render refused a paid Postgres with `402 Payment
+information is required`, so `cheguia-db` is on the free plan and **expires
+2026-12-29**; add a card and move it to `basic_256mb` before then or the data
+goes away. And the knowledge base on the deployed database is empty, so live
+answers come back with `sources: []` — ungrounded, which is 3.2's job.
+
+Two deploy-time behaviours worth knowing before the next fresh Blueprint:
+- A self-referencing env var cannot exist until the service does, so the first
+  deploy of a new Blueprint boots without `ALLOWED_HOSTS` and fails; Render
+  queues a second deploy that succeeds. One failed deploy is expected.
+- Render prompts for `sync: false` values only on the first sync, and they did
+  not take, so `CORS_ALLOWED_ORIGINS` and `DJANGO_ADMIN_URL` had to be set
+  afterwards on the service's Environment page. `CORS_ALLOWED_ORIGINS` is now a
+  literal in the Blueprint instead.
 
 **Watch out:** `prod.py` settings are security posture — per CLAUDE.md §6,
 changes there (HSTS, SSL redirect, CORS origins, JWT lifetimes) are an ask, not
