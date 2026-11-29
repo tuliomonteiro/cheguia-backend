@@ -3,7 +3,13 @@ from documents.models import Document
 
 TOP_K = 5
 MAX_CONTEXT_CHARS = 4000
-RELEVANCE_THRESHOLD = 0.3  # cosine distance; lower = more similar
+# Cosine distance; lower = more similar. Raised from 0.3 after measuring real
+# questions against the immigration corpus: the correct document ranked first
+# for 11 of 12 queries, yet 0.3 discarded a third of them at 0.33-0.34 — cost
+# and deadline questions especially — leaving the answer with no sources at all
+# despite a perfect match. Move this only on evidence from eval_retrieval,
+# whose no-match cases are what catch the false positives a looser bound admits.
+RELEVANCE_THRESHOLD = 0.35
 
 
 def retrieve_context(query_vector: list[float]) -> tuple[str, list[str]]:

@@ -54,6 +54,7 @@ export interface Messages {
   saving: string;
   // infrastructure
   apiWaking: string;
+  disclaimer: string;
 }
 
 const MESSAGES: Record<Lang, Messages> = {
@@ -103,6 +104,8 @@ const MESSAGES: Record<Lang, Messages> = {
     saving: "Salvando…",
     apiWaking:
       "Estamos ligando o servidor — isso pode levar até um minuto na primeira vez. Sua mensagem não foi perdida; tente novamente em instantes.",
+    disclaimer:
+      "O Cheguia é um assistente de IA e pode errar. As regras paraguaias mudam com frequência: confirme na fonte oficial antes de pagar taxas, viajar ou contar prazos. Isto é orientação, não assessoria jurídica.",
   },
   es: {
     signOut: "Salir",
@@ -150,6 +153,8 @@ const MESSAGES: Record<Lang, Messages> = {
     saving: "Guardando…",
     apiWaking:
       "Estamos encendiendo el servidor — la primera vez puede tardar hasta un minuto. Tu mensaje no se perdió; probá de nuevo en un momento.",
+    disclaimer:
+      "Cheguia es un asistente de IA y puede equivocarse. Las reglas paraguayas cambian seguido: confirmá en la fuente oficial antes de pagar aranceles, viajar o contar plazos. Esto es orientación, no asesoramiento legal.",
   },
 };
 
