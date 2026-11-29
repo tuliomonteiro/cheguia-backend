@@ -52,6 +52,8 @@ export interface Messages {
   passwordChangeFailed: string;
   save: string;
   saving: string;
+  // infrastructure
+  apiWaking: string;
 }
 
 const MESSAGES: Record<Lang, Messages> = {
@@ -99,6 +101,8 @@ const MESSAGES: Record<Lang, Messages> = {
     passwordChangeFailed: "Não foi possível alterar a senha.",
     save: "Salvar",
     saving: "Salvando…",
+    apiWaking:
+      "Estamos ligando o servidor — isso pode levar até um minuto na primeira vez. Sua mensagem não foi perdida; tente novamente em instantes.",
   },
   es: {
     signOut: "Salir",
@@ -144,6 +148,8 @@ const MESSAGES: Record<Lang, Messages> = {
     passwordChangeFailed: "No se pudo cambiar la contraseña.",
     save: "Guardar",
     saving: "Guardando…",
+    apiWaking:
+      "Estamos encendiendo el servidor — la primera vez puede tardar hasta un minuto. Tu mensaje no se perdió; probá de nuevo en un momento.",
   },
 };
 

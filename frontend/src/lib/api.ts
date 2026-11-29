@@ -1,6 +1,31 @@
 import * as tokenStore from "./token-store";
+import * as wakeStore from "./wake-store";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+
+// A suspended instance answers from the platform edge, not the API, so these
+// statuses carry no JSON body of ours and mean "nothing reached the app yet".
+const INFRA_STATUSES = [502, 503, 504];
+
+// Booting takes the better part of a minute on a free instance; these sum to
+// roughly that, after which we stop and let the caller surface the failure.
+const WAKE_BACKOFF_MS = [3000, 5000, 8000, 13000, 21000];
+
+// The edge may hold a request open while the instance boots instead of
+// failing it, so the wait is announced on a timer rather than on an error.
+const SLOW_REQUEST_MS = 1500;
+
+const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * Whether a failed attempt can be repeated without risking a duplicate.
+ * Only GET/HEAD qualify: a POST that failed at the network layer may still
+ * have been applied, and retrying it could post a second chat message.
+ */
+function isReplayable(options: RequestInit): boolean {
+  const method = (options.method ?? "GET").toUpperCase();
+  return method === "GET" || method === "HEAD";
+}
 
 export class ApiError extends Error {
   status: number;
@@ -25,7 +50,7 @@ async function request<T>(
     headers.set("Authorization", `Bearer ${accessToken}`);
   }
 
-  const res = await fetch(`${API_URL}${path}`, { ...options, headers });
+  const res = await fetchThroughColdStart(path, { ...options, headers });
 
   // Expired access token on an authenticated call: refresh once and retry.
   // Unauthenticated 401s (e.g. wrong login credentials) fall through.
@@ -46,6 +71,94 @@ async function request<T>(
 
   if (res.status === 204) return undefined as T;
   return res.json();
+}
+
+/**
+ * Perform the request, absorbing the delay of a suspended instance.
+ *
+ * Replayable requests are retried across the backoff while the instance
+ * boots. Anything else is attempted once and its infrastructure failure is
+ * returned to the caller, with the wake flag raised so the UI can explain
+ * why it failed and a warm-up started so the retry is likely to succeed.
+ */
+async function fetchThroughColdStart(
+  path: string,
+  init: RequestInit,
+): Promise<Response> {
+  const announce = setTimeout(() => wakeStore.setWaking(true), SLOW_REQUEST_MS);
+
+  try {
+    for (let attempt = 0; ; attempt++) {
+      const canRetry = isReplayable(init) && attempt < WAKE_BACKOFF_MS.length;
+
+      let res: Response | null = null;
+      try {
+        res = await fetch(`${API_URL}${path}`, init);
+      } catch (err) {
+        if (!canRetry) {
+          // Nothing reached the API, so there is no response to inspect.
+          // Keep the flag up and wake the instance for the next attempt.
+          wakeStore.setWaking(true);
+          void warmUp();
+          throw err;
+        }
+      }
+
+      if (res && !INFRA_STATUSES.includes(res.status)) {
+        // Reached the API: clear the flag the slow-request timer may have set.
+        wakeStore.setWaking(false);
+        return res;
+      }
+
+      if (!canRetry) {
+        if (res) {
+          wakeStore.setWaking(true);
+          void warmUp();
+          return res;
+        }
+        throw new Error(`Request to ${path} failed`);
+      }
+
+      await delay(WAKE_BACKOFF_MS[attempt]);
+    }
+  } finally {
+    clearTimeout(announce);
+  }
+}
+
+let warmUpInFlight: Promise<void> | null = null;
+
+/**
+ * Poll the health endpoint until the API answers, holding the wake flag for
+ * as long as it takes. Safe to call on every page load: when the instance is
+ * already up the first probe returns immediately and nothing is shown.
+ * Concurrent callers share one in-flight warm-up.
+ */
+export function warmUp(): Promise<void> {
+  warmUpInFlight ??= doWarmUp().finally(() => {
+    warmUpInFlight = null;
+  });
+  return warmUpInFlight;
+}
+
+async function doWarmUp(): Promise<void> {
+  const announce = setTimeout(() => wakeStore.setWaking(true), SLOW_REQUEST_MS);
+
+  try {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        const res = await fetch(`${API_URL}/api/health/`);
+        if (res.ok) return;
+      } catch {
+        // Still booting, or the device is offline — the backoff covers both.
+      }
+      if (attempt >= WAKE_BACKOFF_MS.length) return;
+      await delay(WAKE_BACKOFF_MS[attempt]);
+    }
+  } finally {
+    clearTimeout(announce);
+    wakeStore.setWaking(false);
+  }
 }
 
 export interface AuthTokens {

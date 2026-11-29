@@ -54,9 +54,11 @@ services:
           name: cheguia-api
           type: web
           envVarKey: RENDER_EXTERNAL_HOSTNAME
-      # Set to the deployed frontend's origin, including scheme.
+      # The frontend's origin. Needs the scheme, so it cannot come from
+      # fromService (which yields a bare hostname) and is spelled out here.
+      # Not a secret; update it alongside any rename of the static site.
       - key: CORS_ALLOWED_ORIGINS
-        sync: false
+        value: https://cheguia-web.onrender.com
 
       # A Postgres exposes no `host`/`port` property of its own — those are
       # web/private-service properties — so the connection string is the only
@@ -95,3 +97,21 @@ services:
       # Leave empty to keep error tracking off.
       - key: SENTRY_DSN
         sync: false
+
+  # The Next.js app ships as a static bundle: every route is a client
+  # component, so `output: "export"` emits plain HTML/JS and no Node process
+  # runs at request time. That also means it never sleeps, unlike a free web
+  # service — worth having in front of an API that does.
+  # Static sites take no `region` (they are served from the CDN) and no
+  # `startCommand`; `staticPublishPath` replaces it.
+  - type: web
+    name: cheguia-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./out
+    envVars:
+      # Baked into the browser bundle at build time, so a change here only
+      # takes effect on a rebuild. Never put a secret in a NEXT_PUBLIC_ var.
+      - key: NEXT_PUBLIC_API_URL
+        value: https://cheguia-api.onrender.com
