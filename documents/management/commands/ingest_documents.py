@@ -48,22 +48,25 @@ SAMPLE_DOCUMENTS = [
     {
         "title": "Residência Temporária no Paraguai para Brasileiros",
         "content": (
-            "Brasileiros podem solicitar residência temporária no Paraguai com base no Acordo do MERCOSUL, "
-            "o que simplifica bastante o processo.\n\n"
-            "Documentos necessários:\n"
-            "- Passaporte válido (ou RG para brasileiros no MERCOSUL)\n"
-            "- Certidão de nascimento apostilada\n"
-            "- Certidão de antecedentes criminais apostilada (federal e estadual)\n"
-            "- Comprovante de meios de subsistência (extrato bancário ou carta de emprego)\n"
-            "- Foto 3x4 recente\n"
-            "- Formulário de solicitação preenchido\n\n"
-            "O processo é feito na Dirección General de Migraciones (Asunción) ou consulados paraguaios. "
-            "A residência temporária tem validade de 2 anos e pode ser convertida em permanente. "
-            "Custo aproximado: USD 150-300 mais taxas consulares."
+            "Brasileiros podem solicitar a Residência Temporária MERCOSUL no Paraguai com base no "
+            "Acordo de Residência do MERCOSUL, o que simplifica bastante o processo.\n\n"
+            "Documentos necessários (requisitos gerais da DNM):\n"
+            "- Original + cópia autenticada do documento de identidade do país de origem, vigente "
+            "(cédula de identidade, DNI ou passaporte)\n"
+            "- Original + cópia autenticada da certidão de nascimento, legalizada ou apostilada\n"
+            "- Original + cópia autenticada do certificado de antecedentes policiais ou criminais, "
+            "com abrangência nacional, legalizado ou apostilado (exigido a partir dos 14 anos)\n\n"
+            "O processo é feito na Dirección Nacional de Migraciones (DNM). "
+            "A residência temporária tem validade de 2 anos e NÃO é prorrogável: para seguir no país, "
+            "o pedido de Residência Permanente MERCOSUL deve ser protocolado dentro dos 90 dias "
+            "anteriores ao vencimento do carnê temporário, sob pena de perder o direito de tramitar "
+            "pela via do MERCOSUL.\n\n"
+            "Arancel da residência temporária MERCOSUL: Gs. 2.341.540 (pagamento em dinheiro; "
+            "pagamentos eletrônicos têm acréscimo de comissão)."
         ),
         "document_type": "immigration",
         "language": "pt",
-        "source_url": "https://www.migraciones.gov.py/",
+        "source_url": "https://migraciones.gov.py/residencia-temporaria-mercosur/",
     },
     {
         "title": "Abertura de Conta Bancária no Paraguai",
