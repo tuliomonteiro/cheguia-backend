@@ -17,6 +17,8 @@ export interface Messages {
   sendFailed: string;
   loading: string;
   deleteChat: string;
+  openMenu: string;
+  closeMenu: string;
   deleteConfirm: string;
   deleteFailed: string;
   // login
@@ -70,6 +72,8 @@ const MESSAGES: Record<Lang, Messages> = {
     sendFailed: "Não foi possível enviar a mensagem.",
     loading: "Carregando…",
     deleteChat: "Apagar conversa",
+    openMenu: "Abrir conversas",
+    closeMenu: "Fechar conversas",
     deleteConfirm: "Apagar esta conversa? Esta ação não pode ser desfeita.",
     deleteFailed: "Não foi possível apagar a conversa.",
     loginTitle: "Entrar na Cheguia",
@@ -119,6 +123,8 @@ const MESSAGES: Record<Lang, Messages> = {
     sendFailed: "No se pudo enviar el mensaje.",
     loading: "Cargando…",
     deleteChat: "Eliminar conversación",
+    openMenu: "Abrir conversaciones",
+    closeMenu: "Cerrar conversaciones",
     deleteConfirm: "¿Eliminar esta conversación? Esta acción no se puede deshacer.",
     deleteFailed: "No se pudo eliminar la conversación.",
     loginTitle: "Iniciar sesión en Cheguia",

@@ -25,3 +25,14 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* iOS Safari zooms into any focused field under 16px and does not zoom back
+   out, leaving the page panned sideways. Unlayered, so it beats Tailwind's
+   text-sm utilities on small screens only. */
+@media (max-width: 767px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
