@@ -29,6 +29,8 @@ export default function ChatPage() {
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Mobile-only: below md the session list is an off-canvas drawer.
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   // Session id of the send in flight (else null). The server commits the
   // user message before the slow AI call, so a session GET landing mid-send
@@ -86,6 +88,7 @@ export default function ChatPage() {
     setSessions((prev) => [session, ...prev]);
     setActiveSessionId(session.id);
     setMessages([]);
+    setDrawerOpen(false);
   }
 
   async function handleSend(e: FormEvent) {
@@ -161,9 +164,25 @@ export default function ChatPage() {
     );
   }
 
+  const activeTitle =
+    sessions.find((s) => s.id === activeSessionId)?.title || t.untitledChat;
+
   return (
-    <div className="flex flex-1 overflow-hidden bg-zinc-50 dark:bg-black">
-      <aside className="flex w-64 shrink-0 flex-col border-r border-black/10 bg-white dark:border-white/10 dark:bg-zinc-900">
+    // min-h-0 lets this fill exactly what <body> (h-dvh) leaves after the
+    // wake banner, so the input stays pinned instead of the page scrolling.
+    <div className="relative flex min-h-0 flex-1 overflow-hidden bg-zinc-50 dark:bg-black">
+      {drawerOpen && (
+        <div
+          className="fixed inset-0 z-30 bg-black/40 md:hidden"
+          onClick={() => setDrawerOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+      <aside
+        className={`fixed inset-y-0 left-0 z-40 flex w-72 max-w-[85vw] flex-col border-r border-black/10 bg-white pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] transition-transform duration-200 dark:border-white/10 dark:bg-zinc-900 md:static md:z-auto md:w-64 md:max-w-none md:translate-x-0 md:shrink-0 md:p-0 md:transition-none ${
+          drawerOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
         <div className="flex items-center justify-between border-b border-black/10 p-4 dark:border-white/10">
           <span className="min-w-0 truncate text-sm font-medium text-zinc-900 dark:text-zinc-50">
             {user.email}
@@ -205,6 +224,7 @@ export default function ChatPage() {
                 onClick={() => {
                   // Re-selecting the active session must not clear the thread:
                   // the load effect only re-runs when the id actually changes.
+                  setDrawerOpen(false);
                   if (s.id === activeSessionId) return;
                   setMessages([]);
                   setActiveSessionId(s.id);
@@ -221,7 +241,7 @@ export default function ChatPage() {
                 onClick={() => handleDeleteSession(s.id)}
                 title={t.deleteChat}
                 aria-label={t.deleteChat}
-                className="hidden shrink-0 px-2 py-2 text-xs text-zinc-400 hover:text-red-600 group-hover:block dark:hover:text-red-400"
+                className="shrink-0 px-3 py-2 text-xs text-zinc-400 hover:text-red-600 md:hidden md:px-2 md:group-hover:block dark:hover:text-red-400"
               >
                 ✕
               </button>
@@ -230,8 +250,33 @@ export default function ChatPage() {
         </nav>
       </aside>
 
-      <section className="flex flex-1 flex-col">
-        <div ref={scrollRef} className="flex-1 overflow-y-auto p-6">
+      <section className="flex min-w-0 flex-1 flex-col">
+        <header className="flex items-center gap-2 border-b border-black/10 px-2 pt-[env(safe-area-inset-top)] dark:border-white/10 md:hidden">
+          <button
+            onClick={() => setDrawerOpen(true)}
+            aria-label={t.openMenu}
+            className="rounded-md p-3 text-zinc-700 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800"
+          >
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden="true">
+              <path d="M3 5h14M3 10h14M3 15h14" />
+            </svg>
+          </button>
+          <span className="min-w-0 flex-1 truncate text-sm font-medium text-zinc-900 dark:text-zinc-50">
+            {activeTitle}
+          </span>
+          <button
+            onClick={handleNewSession}
+            aria-label={t.newChat}
+            title={t.newChat}
+            className="rounded-md p-3 text-zinc-700 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800"
+          >
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden="true">
+              <path d="M10 4v12M4 10h12" />
+            </svg>
+          </button>
+        </header>
+
+        <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 md:p-6">
           {messages.length === 0 && (
             <p className="text-center text-sm text-zinc-500">{t.emptyPrompt}</p>
           )}
@@ -239,14 +284,14 @@ export default function ChatPage() {
             {messages.map((m) => (
               <div
                 key={m.id}
-                className={`max-w-[80%] rounded-lg px-4 py-2 text-sm ${
+                className={`max-w-[90%] min-w-0 break-words rounded-lg md:max-w-[80%] px-4 py-2 text-sm ${
                   m.role === "user"
                     ? "self-end whitespace-pre-wrap bg-zinc-900 text-white dark:bg-zinc-50 dark:text-zinc-900"
                     : "self-start bg-white text-zinc-900 shadow-sm dark:bg-zinc-900 dark:text-zinc-50"
                 }`}
               >
                 {m.role === "assistant" ? (
-                  <div className="prose prose-sm max-w-none dark:prose-invert">
+                  <div className="prose prose-sm max-w-none dark:prose-invert [&_table]:block [&_table]:overflow-x-auto">
                     <ReactMarkdown
                       remarkPlugins={[remarkGfm]}
                       components={{
@@ -290,13 +335,13 @@ export default function ChatPage() {
 
         <form
           onSubmit={handleSend}
-          className="flex gap-2 border-t border-black/10 p-4 dark:border-white/10"
+          className="flex gap-2 border-t border-black/10 p-3 dark:border-white/10 md:p-4"
         >
           <input
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder={t.inputPlaceholder}
-            className="flex-1 rounded-md border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-50"
+            className="min-w-0 flex-1 rounded-md border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-50"
           />
           <button
             type="submit"
@@ -310,7 +355,7 @@ export default function ChatPage() {
         {/* Sits under the input rather than in the empty state: it has to be
             visible at the moment someone acts on an answer, not only before
             the first question. */}
-        <p className="px-4 pb-3 text-center text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+        <p className="px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-center text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
           {t.disclaimer}
         </p>
       </section>
