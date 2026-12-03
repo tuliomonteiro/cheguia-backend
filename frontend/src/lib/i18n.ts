@@ -21,6 +21,9 @@ export interface Messages {
   closeMenu: string;
   deleteConfirm: string;
   deleteFailed: string;
+  feedbackUp: string;
+  feedbackDown: string;
+  feedbackFailed: string;
   // login
   loginTitle: string;
   email: string;
@@ -76,6 +79,9 @@ const MESSAGES: Record<Lang, Messages> = {
     closeMenu: "Fechar conversas",
     deleteConfirm: "Apagar esta conversa? Esta ação não pode ser desfeita.",
     deleteFailed: "Não foi possível apagar a conversa.",
+    feedbackUp: "Resposta útil",
+    feedbackDown: "Resposta não útil",
+    feedbackFailed: "Não foi possível registrar sua avaliação.",
     loginTitle: "Entrar na Cheguia",
     email: "E-mail",
     password: "Senha",
@@ -127,6 +133,9 @@ const MESSAGES: Record<Lang, Messages> = {
     closeMenu: "Cerrar conversaciones",
     deleteConfirm: "¿Eliminar esta conversación? Esta acción no se puede deshacer.",
     deleteFailed: "No se pudo eliminar la conversación.",
+    feedbackUp: "Respuesta útil",
+    feedbackDown: "Respuesta no útil",
+    feedbackFailed: "No se pudo registrar tu valoración.",
     loginTitle: "Iniciar sesión en Cheguia",
     email: "Correo electrónico",
     password: "Contraseña",
