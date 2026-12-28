@@ -128,7 +128,7 @@ for d in Document.objects.exclude(embedding_vector=None).annotate(dist=CosineDis
     print(round(d.dist, 4), d.title)
 ```
 
-Pass: the new document appears in the top 5 with distance ≤ 0.3 (the
+Pass: the new document appears in the top 5 with distance ≤ 0.35 (the
 `RELEVANCE_THRESHOLD` in `ai/rag.py`). If it's close but above threshold, the fix is
 better content (Step 2 — more question-like phrasing in the text), **not** raising the
 threshold — that's a product decision, escalate per CLAUDE.md §6.

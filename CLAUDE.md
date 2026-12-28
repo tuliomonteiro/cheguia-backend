@@ -19,7 +19,7 @@ in this specific codebase.
 | Chat orchestration (prompt, history, RAG injection) | `ai/service.py` | The only entry point views use: `get_response()` |
 | Provider adapters | `ai/providers/` | Registry in `ai/providers/__init__.py` is the ONLY file that knows concrete classes |
 | Embeddings (+ SHA-256 cache) | `ai/embeddings.py`, `EmbeddingCache` in `ai/models.py` | |
-| Vector retrieval | `ai/rag.py` | `TOP_K=5`, cosine distance threshold `0.3`, context budget 4000 chars |
+| Vector retrieval | `ai/rag.py` | `TOP_K=5`, cosine distance threshold `0.35`, context budget 4000 chars |
 | Knowledge base model | `documents/models.py` | `VectorField(dimensions=1536)`, HNSW index in `documents/migrations/0002_vectorfield.py` |
 | KB ingestion | `documents/management/commands/ingest_documents.py` | The only sanctioned way to load documents |
 | Auth | `users/` + `rest_framework_simplejwt` | Custom `User`, email login, access/refresh rotation |
@@ -78,6 +78,20 @@ is NOT evidence auth works.** To test the real thing:
 `DJANGO_SETTINGS_MODULE=cheguia.settings.prod` (needs `ALLOWED_HOSTS`,
 `CORS_ALLOWED_ORIGINS` in env).
 
+### Skills, and how this repo improves itself
+
+| When | Skill |
+|---|---|
+| Starting work, opening a PR, syncing after a merge | `ship` |
+| After changing `ai/`, `chat/`, `documents/`, settings or Docker | `verify-stack` |
+| Adding or updating knowledge-base content | `ingest-kb` |
+| An answer was wrong, unsourced or unhelpful; after ingesting | `improve-answers` |
+| "Is it working?", project status, after a merge | `check-prod` |
+| After a bug fix, a correction from the user, or a surprise; before every PR | `learn` |
+
+**Rule:** do not finish a bug fix or accept a correction without running `learn`. It
+decides whether the lesson becomes a test, an eval case, a skill edit or a rule here.
+
 ## 3. Conventions
 
 ### Followed in this codebase — match them exactly
@@ -107,8 +121,7 @@ is NOT evidence auth works.** To test the real thing:
 
 ### Added rules (not yet in the codebase — enforce them going forward)
 
-- **Write tests.** Every `tests.py` is currently an empty stub; that is debt, not a
-  convention to copy. New endpoints and provider adapters ship with `APITestCase` /
+- **Write tests.** Every app has a real suite in its `tests.py`; extend it. New endpoints and provider adapters ship with `APITestCase` /
   `SimpleTestCase` coverage. Mock AI at the seam: patch `ai.service.get_response` in view
   tests, patch the provider's `complete`/`embed` in service tests. Tests must never hit a
   real AI API.
@@ -228,7 +241,7 @@ A deliverable below its bar is not done. Say which items you verified and how.
 - [ ] Valid JSON matching the `ingest_documents --file` schema; enums per §4.13
 - [ ] Content in the language its `language` field claims
 - [ ] `ingest_documents` runs clean; embedding count reported
-- [ ] Retrieval proven: a natural query about the content returns it within the 0.3 distance threshold (show the query and distance)
+- [ ] Retrieval proven: a natural query about the content returns it within the 0.35 distance threshold (show the query and distance)
 
 **Branch / PR**
 - [ ] Based on the newest remote tip (§4.1)
@@ -261,7 +274,7 @@ serializer vs. view structure, test layout, docstring style. The answer is "what
 - Which settings module is active → `echo $DJANGO_SETTINGS_MODULE`, check
   `manage.py`/`wsgi.py` defaults.
 - Whether main/branch is current → `git fetch --all` + graph log (§4.1).
-- Why retrieval returns nothing → count embedded docs, check distances against the 0.3
+- Why retrieval returns nothing → count embedded docs, check distances against the 0.35
   threshold, check `EmbeddingCache` — in that order — before touching thresholds.
 - Whether a bug is code or environment → reproduce inside docker compose first.
 

@@ -1,0 +1,81 @@
+[
+  {
+    "query": "sou nomade digital, como comprovo minha renda?",
+    "language": "pt",
+    "expected_titles": [
+      "Solvência econômica no Paraguai para nômades digitais e trabalhadores remotos",
+      "Solvencia económica en Paraguay para nómadas digitales y trabajadores remotos"
+    ],
+    "note": "First-person wording; the document opened in bureaucratic third person."
+  },
+  {
+    "query": "soy nómada digital, cómo demuestro mis ingresos?",
+    "language": "es",
+    "expected_titles": [
+      "Solvência econômica no Paraguai para nômades digitais e trabalhadores remotos",
+      "Solvencia económica en Paraguay para nómadas digitales y trabajadores remotos"
+    ]
+  },
+  {
+    "query": "preciso traduzir meus documentos?",
+    "language": "pt",
+    "expected_titles": [
+      "Documentos estrangeiros no Paraguai: apostila, tradução juramentada e legalização"
+    ],
+    "note": "Short question without the word Paraguai."
+  },
+  {
+    "query": "abrir conta no banco",
+    "language": "pt",
+    "expected_titles": [
+      "Abertura de Conta Bancária no Paraguai"
+    ],
+    "note": "Keyword-style question."
+  },
+  {
+    "query": "quanto custa a residência?",
+    "language": "pt",
+    "expected_titles": [
+      "Residência Temporária no Paraguai para Brasileiros",
+      "Residência Temporária MERCOSUL no Paraguai: 2 anos, não prorrogável e sem cédula de identidade",
+      "MERCOSUL ou Lei 6.984/2022? Comparação das duas vias de residência temporária no Paraguai para brasileiros",
+      "Residência Permanente MERCOSUL no Paraguai: janela de 90 dias, requisitos e custo",
+      "Residência Temporária pela Lei N° 6.984/2022 no Paraguai: dá acesso à cédula de identidade paraguaia"
+    ],
+    "note": "Cost questions are the most common and among the farthest."
+  },
+  {
+    "query": "O RUC tem algum custo?",
+    "language": "pt",
+    "expected_titles": [
+      "Como obter o RUC (Registro Único del Contribuyente) no Paraguai"
+    ]
+  },
+  {
+    "query": "quanto tempo demora pra instalar o medidor da ANDE?",
+    "language": "pt",
+    "expected_titles": [
+      "Ligação de Energia Elétrica - ANDE (Asunción e Grande Asunción)"
+    ]
+  },
+  {
+    "query": "perdi o prazo pra pedir a permanente, meu carnê venceu, e agora?",
+    "language": "pt",
+    "expected_titles": [
+      "Mudança de categoria de residente temporário para permanente no Paraguai: prazos, multa e custo"
+    ],
+    "note": "The document covers late filing and the fine."
+  },
+  {
+    "query": "como tirar a habilitação paraguaia?",
+    "language": "pt",
+    "expected_titles": [],
+    "note": "Uncovered: driver's licence. The model must say it does not know."
+  },
+  {
+    "query": "como pago o IVA todo mês?",
+    "language": "pt",
+    "expected_titles": [],
+    "note": "Uncovered: monthly tax filing."
+  }
+]

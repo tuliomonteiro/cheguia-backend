@@ -71,7 +71,7 @@ embedding models without clearing the cache silently mixes embedding spaces (see
 CLAUDE.md §4.5 for the required migration procedure).
 
 **Retrieval** (`ai/rag.py`): top-5 by cosine distance over `documents.embedding_vector`
-(HNSW index, `vector_cosine_ops`), relevance threshold 0.3 (distance; lower = closer),
+(HNSW index, `vector_cosine_ops`), relevance threshold 0.35 (distance; lower = closer),
 context budget 4000 chars. Embedding text at ingest is `title + "\n\n" + content`, so
 titles participate in retrieval. `source_url`s of the retrieved documents come back to
 the client as citations.
@@ -169,7 +169,7 @@ raising one means checking the other.
 without `--update` is skipped; a changed title creates a new row and orphans the old one
 (delete explicitly when renaming).
 
-**Tests**: 46 across the five apps' `tests.py`, AI mocked at the seams
+**Tests**: across the five apps' `tests.py`, AI mocked at the seams
 (`get_response` in view tests, provider `complete`/`embed` in service tests); pgvector
 retrieval tests run against the real extension. CI runs them under `base` settings so
 the auth default is in force.
