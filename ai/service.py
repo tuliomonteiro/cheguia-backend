@@ -23,11 +23,27 @@ BASE_SYSTEM_PROMPT = (
     "- Você orienta, não substitui assessoria jurídica nem a própria repartição."
 )
 
+# Both prompt variants close by restating the language rule in both languages: an
+# all-Portuguese prompt sometimes pulled Spanish questions into Portuguese answers.
+LANGUAGE_RULE = (
+    "Responda no idioma da pergunta. Si la pregunta está en español, respondé en español."
+)
+
+# Only for turns where retrieval found nothing. Restating the language rule alone
+# made the model stop admitting what it does not know and quote figures; applying
+# this rule to every turn made it disclaim answers the knowledge base does have.
+NO_CONTEXT_RULES = (
+    "\n\nSem informação confirmada, comece dizendo que não a tem e não dê valores. "
+    "Si no tenés la información confirmada, empezá diciendo que no la tenés y no des cifras.\n"
+    + LANGUAGE_RULE
+)
+
 RAG_CONTEXT_HEADER = (
     "\n\nContexto relevante da base de conhecimento:\n"
     "---\n{context}\n---\n"
     "Use o contexto acima como base da resposta e cite as fontes correspondentes. Se ele não "
-    "cobrir o que foi perguntado, diga o que falta em vez de completar com suposições."
+    "cobrir o que foi perguntado, diga o que falta em vez de completar com suposições.\n"
+    + LANGUAGE_RULE
 )
 
 MAX_HISTORY_MESSAGES = 10
@@ -35,7 +51,7 @@ MAX_HISTORY_MESSAGES = 10
 
 def _build_system_prompt(context: str) -> str:
     if not context:
-        return BASE_SYSTEM_PROMPT
+        return BASE_SYSTEM_PROMPT + NO_CONTEXT_RULES
     return BASE_SYSTEM_PROMPT + RAG_CONTEXT_HEADER.format(context=context)
 
 
