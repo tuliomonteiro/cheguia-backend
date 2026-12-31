@@ -6,7 +6,7 @@ out=$(mktemp -d); trap 'rm -rf "$out"' EXIT
 
 check() { # order, name, accepted status, curl args...
   local n="$1" name="$2" want="$3" got; shift 3
-  got=$(curl -s -o /dev/null -m 90 -w '%{http_code} in %{time_total}s' "$@")
+  got=$(curl -s -o /dev/null -m 60 -w '%{http_code} in %{time_total}s' "$@")
   if [ "${got%% *}" = "$want" ]; then echo "OK    $name: $got" >"$out/$n"
   else echo "FAIL  $name: $got (expected $want)" >"$out/$n"; fi
 }
