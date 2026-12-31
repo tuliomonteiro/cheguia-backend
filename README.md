@@ -100,7 +100,7 @@ User message
 text-embedding-3-small  ──►  1536-dimensional vector
     │
     ▼
-HNSW index (cosine similarity, threshold ≤ 0.3)
+HNSW index (cosine similarity, threshold ≤ 0.35)
     │
     ▼
 Top-5 relevant document excerpts (≤ 4000 chars)
@@ -494,7 +494,12 @@ Copy `.env.example` to `.env` and fill in the values.
 | `DB_PASSWORD` | No | `""` | PostgreSQL password |
 | `DB_HOST` | No | `localhost` | Database host (`db` when using docker-compose) |
 | `DB_PORT` | No | `5432` | Database port |
-| `OPENAI_API_KEY` | Yes | — | OpenAI API key (`sk-...`) |
+| `AI_CHAT_PROVIDER` | No | `openai` | Chat provider: `openai` or `gemini` |
+| `AI_CHAT_MODEL` | No | `gpt-4o-mini` | Chat model name for the active provider |
+| `AI_EMBEDDING_PROVIDER` | No | `openai` | Embedding provider. Only `openai` is supported |
+| `AI_EMBEDDING_MODEL` | No | `text-embedding-3-small` | Embedding model. Changing it requires re-embedding everything (CLAUDE.md §4.5) |
+| `OPENAI_API_KEY` | Yes | — | OpenAI API key (`sk-...`). Always needed: embeddings use it even when chat runs on Gemini |
+| `GEMINI_API_KEY` | If `AI_CHAT_PROVIDER=gemini` | `""` | Gemini API key |
 | `THROTTLE_ANON` | No | `30/min` | Global rate limit for unauthenticated requests |
 | `THROTTLE_USER` | No | `120/min` | Global rate limit for authenticated requests |
 | `THROTTLE_CHAT` | No | `15/min` | Stricter limit for AI-cost-bearing endpoints (`/api/chat/`, message posts) |

@@ -107,7 +107,7 @@ for d in Document.objects.exclude(embedding_vector=None).annotate(dist=CosineDis
 
 Interpretation:
 - `embedded: 0` → ingestion failed; check the ingest command output / OPENAI_API_KEY.
-- Smoke doc appears but distance > 0.3 → retrieval threshold excluded it; report the
+- Smoke doc appears but distance > 0.35 → retrieval threshold excluded it; report the
   actual distance — changing `RELEVANCE_THRESHOLD` in `ai/rag.py` is a product decision,
   escalate per CLAUDE.md §6.
 - Distances look fine but `sources` empty in the API response → bug between `ai/rag.py`

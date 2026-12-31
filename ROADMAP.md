@@ -46,31 +46,24 @@ That is a genuinely solid foundation. The gaps below are not about code quality.
 
 Everything in §3 follows from these. Stated plainly:
 
-**Gap 1 — It has never been deployed.** There is no `fly.toml`, no
-`render.yaml`, no Procfile, no Terraform, no k8s manifest. `docker-compose.yml`
-is a dev convenience, not a deployment. Nobody outside a laptop has used
-Cheguia.
+**Gap 1 — It is deployed on a database that expires.** The API, frontend and
+Postgres run on Render's free plan. `cheguia-db` expires 2026-12-29 and is deleted
+14 days later unless it is upgraded (§3.1).
 
-**Gap 2 — The knowledge base has four documents, all in Portuguese.**
-`SAMPLE_DOCUMENTS` in `ingest_documents.py` holds exactly 4 entries — RUC/tax,
-temporary residency, bank accounts, ANDE — every one of them `"language": "pt"`.
-RAG grounding is the entire value proposition over "just ask ChatGPT," and there
-is almost nothing to retrieve. Anything outside those four topics gets an
-ungrounded LLM answer with no sources.
+**Gap 2 — The knowledge base covers one topic well.** 32 sourced immigration
+documents in `kb/`, in Portuguese and Spanish, plus the 4 bundled samples. Tax,
+banking and utilities have one Portuguese sample document each, and nothing covers
+driver's licences, monthly IVA, work permits or ESSAP. The tax sample is also out of
+date: Law 7143/2023 merged the SET into the DNIT, while the sample and
+`BASE_SYSTEM_PROMPT` still name the SET.
 
-The language skew is its own problem: `User.language_preference` defaults to
-`'es'` and `LANGUAGE_CODE` is `'es-py'`, so the default user is Spanish-speaking
-and **100% of the corpus is Portuguese**. Whether a Spanish question retrieves a
-Portuguese document at all depends on cross-lingual behavior of
-`text-embedding-3-small` that nobody here has measured. There is also no `general`
-content and no Guarani, though both are valid enum values.
-
-**Gap 3 — Nothing measures whether answers are good.** No feedback capture, no
-retrieval eval set, no analytics writes. `TOP_K=5` and
-`RELEVANCE_THRESHOLD=0.3` are unvalidated constants that happen to work against
-6 documents; they will quietly stop being right at 200. `AIInteraction` is
-defined, migrated, and never written to — token spend and latency go
-unrecorded.
+**Gap 3 — Good documents often do not reach the answer.** Measured 2026-12-28 on 36
+documents with the `improve-answers` probe, which applies the threshold and context
+budget that production applies: **14/24** answerable questions in the bundled fixture
+receive an expected document, against the hit@5 of 20/24 that `eval_retrieval`
+reports, because hit@k ignores the threshold. Short, informal questions do worst, and
+follow-ups ("e quanto custa?") are embedded without the conversation, so they retrieve
+nothing. `AIInteraction` is defined, migrated, and never written to.
 
 ---
 
