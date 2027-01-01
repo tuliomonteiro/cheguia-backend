@@ -20,10 +20,16 @@ def get_embedding(text: str) -> list[float]:
     provider = get_embedding_provider()
     vector = provider.embed(text)
 
-    EmbeddingCache.objects.create(
-        text_hash=text_hash,
-        embedding_vector=vector,
-        model_used=provider.model_name,
+    # A concurrent request may have cached the same text since the lookup above.
+    # ON CONFLICT DO NOTHING keeps its row without raising, so an enclosing
+    # transaction stays usable.
+    EmbeddingCache.objects.bulk_create(
+        [EmbeddingCache(
+            text_hash=text_hash,
+            embedding_vector=vector,
+            model_used=provider.model_name,
+        )],
+        ignore_conflicts=True,
     )
 
     return vector

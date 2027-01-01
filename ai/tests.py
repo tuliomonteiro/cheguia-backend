@@ -129,6 +129,34 @@ class EmbeddingCacheTests(TestCase):
         cached = EmbeddingCache.objects.get(text_hash=text_hash)
         self.assertEqual(cached.model_used, 'modelo-teste')
 
+    def test_row_written_by_concurrent_request_does_not_break_the_miss(self):
+        # Two requests miss on the same text; the other one writes first. The
+        # loser used to raise IntegrityError, which _try_rag turned into an
+        # answer with no context or sources (observed 2026-12-31).
+        from ai.embeddings import get_embedding
+        text_hash = hashlib.sha256('Preciso de RUC?'.encode()).hexdigest()
+        vector = [0.0] * 1535 + [1.0]
+        provider = self._provider(vector)
+
+        def embed_while_other_request_writes(text):
+            EmbeddingCache.objects.create(
+                text_hash=text_hash,
+                embedding_vector=vector,
+                model_used='outra-requisicao',
+            )
+            return vector
+
+        provider.embed.side_effect = embed_while_other_request_writes
+
+        with patch('ai.providers.get_embedding_provider', return_value=provider):
+            result = get_embedding('Preciso de RUC?')
+
+        self.assertEqual(result, vector)
+        # TestCase wraps this in a transaction, so this query also proves the
+        # conflict did not leave an enclosing transaction aborted.
+        cached = EmbeddingCache.objects.get(text_hash=text_hash)
+        self.assertEqual(cached.model_used, 'outra-requisicao')
+
     def test_cache_is_keyed_by_text_hash_only(self):
         # Documents the known trap (CLAUDE.md §4.5): after an embedding-model
         # switch the cache still serves old-model vectors. If this test ever
