@@ -8,7 +8,9 @@ from ai.models import EmbeddingCache
 from ai.providers.base import ChatResult
 from ai.service import (
     BASE_SYSTEM_PROMPT,
+    LANGUAGE_RULE,
     MAX_HISTORY_MESSAGES,
+    NO_CONTEXT_RULES,
     _build_messages,
     _build_system_prompt,
     _try_rag,
@@ -21,7 +23,7 @@ class BuildMessagesTests(SimpleTestCase):
         messages = _build_messages('pergunta', [], '')
 
         self.assertEqual(messages[0]['role'], 'system')
-        self.assertEqual(messages[0]['content'], BASE_SYSTEM_PROMPT)
+        self.assertEqual(messages[0]['content'], _build_system_prompt(''))
         self.assertEqual(messages[-1], {'role': 'user', 'content': 'pergunta'})
 
     def test_context_is_injected_into_system_prompt(self):
@@ -55,8 +57,18 @@ class BuildMessagesTests(SimpleTestCase):
 
 
 class SystemPromptTests(SimpleTestCase):
-    def test_no_context_returns_base_prompt(self):
-        self.assertEqual(_build_system_prompt(''), BASE_SYSTEM_PROMPT)
+    def test_no_context_asks_the_model_to_admit_it(self):
+        self.assertEqual(_build_system_prompt(''), BASE_SYSTEM_PROMPT + NO_CONTEXT_RULES)
+        self.assertIn('empezá diciendo que no la tenés', NO_CONTEXT_RULES)
+
+    def test_context_is_not_disclaimed(self):
+        # With this rule on every turn the model disclaimed sourced answers.
+        self.assertNotIn(NO_CONTEXT_RULES, _build_system_prompt('CONTEXTO-RAG'))
+
+    def test_every_prompt_closes_with_the_bilingual_language_rule(self):
+        self.assertIn('respondé en español', LANGUAGE_RULE)
+        for context in ('', 'CONTEXTO-RAG'):
+            self.assertTrue(_build_system_prompt(context).endswith(LANGUAGE_RULE))
 
 
 class TryRagTests(SimpleTestCase):

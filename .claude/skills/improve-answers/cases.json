@@ -77,5 +77,11 @@
     "language": "pt",
     "expected_titles": [],
     "note": "Uncovered: monthly tax filing."
+  },
+  {
+    "query": "¿Cuánto sale importar un auto usado a Paraguay?",
+    "language": "es",
+    "expected_titles": [],
+    "note": "Uncovered, in Spanish: 4 of 8 answers came back in Portuguese. Read the answer: Spanish, admits it does not know, no figures."
   }
 ]
